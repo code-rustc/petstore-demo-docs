@@ -6,20 +6,21 @@ Petstore Orders is a small API for listing, creating and reading pets.\
 \
 New change request for approval
 
-<Cards>
+<CardGroup cols={2}>
   <Card title="Quickstart" href="/get-started/quickstart">
 
   </Card>
 
-  <Card title="API Reference" href="/api-reference">
+  <Card title="API Reference" href="/api-reference/list-pets">
 
   </Card>
-</Cards>
+</CardGroup>
 
 
-|           |             |   |
-| --------- | ----------- | - |
-| New table | new changes |   |
-|           |             |   |
+| Method | Path            | Description  |
+| ------ | --------------- | ------------ |
+| GET    | `/pets`         | List pets    |
+| POST   | `/pets`         | Create a pet |
+| GET    | `/pets/{petId}` | Get a pet    |
 
 PR 1494 test 2: flag on, opened as the connected user.
