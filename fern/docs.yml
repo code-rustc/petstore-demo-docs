@@ -10,13 +10,13 @@ navigation:
         path: ./pages/introduction.mdx
       - page: Quickstart
         path: ./pages/quickstart.mdx
-  - api: API Reference
   - section: Typescript
     contents:
       - page: Get Started
         path: ./docs/pages/typescript/get-started.mdx
       - page: Configration
         path: ./docs/pages/typescript/configration.mdx
+  - api: API Reference
 
 colors:
   accent-primary: "#2E8B57"
