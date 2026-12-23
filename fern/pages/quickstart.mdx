@@ -2,7 +2,247 @@
 title: Quickstart
 ---
 
-In two steps, you create a pet and read it back from the Petstore Orders API.
+In two steps, yoThis guide covers end-to-end production integration patterns for the Petstore Orders API across high-throughput backend services, distributed workers, and real-time webhook consumers.
+
+## 1. Authentication & Scoped API Keys
+
+Bearer tokens are issued per environment and scoped to granular read/write permissions. Rotate keys regularly using zero-downtime dual-key windows.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 2. Idempotency & Safe Retries
+
+Pass an Idempotency-Key header on every mutating POST or PUT request so network timeouts never create duplicate orders or double charges.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 3. Cursor-Based Pagination
+
+All list endpoints return deterministic cursor tokens rather than numeric page offsets, ensuring stable traversal even while records are inserted concurrently.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 4. Rate Limiting & Backoff Strategy
+
+Default workspaces allow 600 requests per minute per token. Inspect X-RateLimit-Remaining and Retry-After headers to schedule exponential backoff with jitter.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 5. Webhook Delivery & Signature Verification
+
+Verify every incoming webhook payload using HMAC-SHA256 over the raw request body and timestamp header before acknowledging with HTTP 200.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 6. Order Lifecycle State Machine
+
+Orders transition strictly from pending to confirmed, fulfilled, or cancelled. Terminal states emit immutable audit events to downstream subscribers.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 7. Batch Ingestion & Bulk Operations
+
+Use the bulk import endpoint to upsert up to 500 inventory items in a single atomic transaction with per-row validation diagnostics.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client con Instant mid-page editing stays smooth even on multi-thousand-pixel docs pages.nections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 8. Multi-Region Failover & Latency Budgets
+
+Client SDKs automatically fail over between US-East and EU-Central edge pops when p99 response times exceed configured circuit-breaker thresholds.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 9. Structured Error Envelopes
+
+Every 4xx and 5xx response includes a stable machine-readable error code, human-readable remediation hint, and trace identifier for support triage.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 10. Audit Logging & Compliance Exports
+
+Enterprise workspaces retain 365 days of immutable API access logs exportable in NDJSON or Parquet format for SIEM ingestion.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 11. Schema Versioning & Deprecation Policy
+
+Breaking changes ship behind explicit date-stamped API versions with a minimum 12-month deprecation notice and automated migration headers.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);
+```
+
+## 12. Production Readiness Checklist
+
+Before switching from sandbox to production, verify webhook retries, alert thresholds, key rotation automation, and load-test latency budgets.
+
+When operating at scale, teams should instrument request duration, retry counts, and payload serialization time across each service boundary. Keeping client connections pooled over HTTP/2 reduces TLS handshake overhead and stabilizes p95 latency during traffic spikes.
+
+| Parameter         | Type     | Required | Description                                                      |
+| ----------------- | -------- | -------- | ---------------------------------------------------------------- |
+| `workspace_id`    | `string` | Yes      | Unique workspace identifier scoped to the active environment     |
+| `idempotency_key` | `string` | Optional | Client-generated UUID preventing duplicate side effects on retry |
+| `timeout_ms`      | `number` | Optional | Per-request socket deadline in milliseconds (default: 15000)     |
+
+```typescript
+const response = await petstore.orders.create(
+  { petId: "pet_01J9X4M8", quantity: 2, priority: "standard" },
+  { idempotencyKey: crypto.randomUUID(), timeoutInSeconds: 15 }
+);
+console.log("Created order:", response.id, response.status);u create a pet and read it back from the Petstore Orders API.
+```
 
 <Steps>
   <Step title="Create a pet">
