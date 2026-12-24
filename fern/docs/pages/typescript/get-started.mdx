@@ -3,3 +3,94 @@ title: Get Started
 slug: typescript/get-started
 ---
 
+In four steps, you install the TypeScript SDK, create a client, and call the Petstore Orders API to list, create, and read pets.
+
+<Warning title="Placeholders">
+  The repository's `generators.yml` doesn't configure a TypeScript SDK yet, so the package name, client class, and client options aren't defined. Replace `YOUR_PACKAGE_NAME` and `YourClient` with the values from your published SDK. The method names below follow the API's operation IDs (`listPets`, `createPet`, `getPet`); confirm them against your generated SDK.
+</Warning>
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org) and a package manager such as `npm`, `yarn`, or `pnpm`
+- The name of the published TypeScript package, shown here as `YOUR_PACKAGE_NAME`
+
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    npm install YOUR_PACKAGE_NAME
+    ```
+  </Step>
+  <Step title="Initialize a client">
+    Create a client with the API's base URL, `https://api.example.com`.
+
+    ```typescript
+    import { YourClient } from "YOUR_PACKAGE_NAME";
+
+    const client = new YourClient({
+      environment: "https://api.example.com",
+    });
+    ```
+
+    <Note>
+      The option name for the base URL (`environment` here) depends on how the SDK is generated. Check it against your SDK.
+    </Note>
+  </Step>
+  <Step title="Create a pet">
+    `createPet` sends `POST /pets`. `name` is required and `tag` is optional.
+
+    ```typescript
+    const pet = await client.pets.createPet({
+      name: "Fido",
+      tag: "dog",
+    });
+    ```
+
+    The API responds with `201 Created` and the new pet, including its `id`:
+
+    ```json
+    {
+      "id": "123",
+      "name": "Fido",
+      "tag": "dog"
+    }
+    ```
+  </Step>
+  <Step title="Read pets">
+    `getPet` sends `GET /pets/{petId}` and returns one pet.
+
+    ```typescript
+    const pet = await client.pets.getPet("123");
+    ```
+
+    ```json
+    {
+      "id": "123",
+      "name": "Fido",
+      "tag": "dog"
+    }
+    ```
+
+    If no pet matches the `petId`, the API responds with `404 Not found`.
+
+    `listPets` sends `GET /pets` and returns an array of pets. The optional `limit` query parameter is an integer.
+
+    ```typescript
+    const pets = await client.pets.listPets({ limit: 10 });
+    ```
+
+    ```json
+    [
+      {
+        "id": "123",
+        "name": "Fido",
+        "tag": "dog"
+      }
+    ]
+    ```
+  </Step>
+</Steps>
+
+<Info>
+  The API definition doesn't include example responses, so the sample values above are illustrative. Their shape follows the `Pet` schema: a required `id` and `name`, and an optional `tag`, all strings.
+</Info>
+
