@@ -4,22 +4,55 @@ title: Introduction
 
 Welcome to Petstore Orders, a simple API that lets you list, create, and read pets.
 
-okay
+## Who these docs are for
 
-hard coded
+These docs are for developers who want to work with pets over HTTP. You can send your first request in two steps with the quickstart, then look up request and response details for each endpoint in the API reference.
 
 <CardGroup cols={2}>
   <Card title="Quickstart" href="/get-started/quickstart">
-
+    Create a pet and read it back in two steps.
   </Card>
 
   <Card title="API Reference" href="/api-reference/list-pets">
-
+    Browse every endpoint with its parameters, responses, and code examples.
   </Card>
 </CardGroup>
+
+## Key concepts
+
+<AccordionGroup>
+  <Accordion title="The pet resource" defaultOpen={true}>
+    A pet is the one resource this API manages. Every pet has:
+
+    - `name`: the pet's name. Required.
+    - `id`: a string identifier. It's included in responses.
+    - `tag`: an optional string you can attach to a pet.
+
+    When you create a pet, you send a `name` and, optionally, a `tag`. The response returns the pet with its `id`.
+  </Accordion>
+  <Accordion title="Base URL" defaultOpen={true}>
+    Endpoint paths are relative to the base URL `https://api.example.com`. For example, listing pets is a `GET` request to `https://api.example.com/pets`.
+  </Accordion>
+  <Accordion title="JSON" defaultOpen={true}>
+    Request bodies are sent as JSON with the `Content-Type: application/json` header. Responses return pets as JSON: a single pet object, or a list of pets.
+  </Accordion>
+</AccordionGroup>
+
+## What you can do
+
+- [List pets](/api-reference/list-pets): get a list of pets. Use the optional `limit` query parameter to control how many you get back.
+- [Create a pet](/api-reference/create-pet): add a pet by sending a `name` and, optionally, a `tag`.
+- [Get a pet](/api-reference/get-pet): look up a single pet by its `petId`. If the pet doesn't exist, the API returns a `404` error.
+
+## Endpoints at a glance
 
 | Method | Path            | Description  |
 | ------ | --------------- | ------------ |
 | GET    | `/pets`         | List pets    |
 | POST   | `/pets`         | Create a pet |
 | GET    | `/pets/{petId}` | Get a pet    |
+
+## Next steps
+
+- Follow the [Quickstart](/get-started/quickstart) to create a pet and read it back.
+- Open the [API Reference](/api-reference/list-pets) for full request and response details.
