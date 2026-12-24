@@ -4,20 +4,41 @@ title: Introduction
 
 Welcome to Petstore Orders, a simple API that lets you list, create, and read pets.
 
-okay
+These docs are for developers who want to integrate with the API. They cover the available endpoints, the data each one accepts and returns, and a short walkthrough to make your first requests.
+
+## Get started
 
 <CardGroup cols={2}>
   <Card title="Quickstart" href="/get-started/quickstart">
-
+    Create a pet and read it back in two steps.
   </Card>
 
   <Card title="API Reference" href="/api-reference/list-pets">
-
+    Browse every endpoint with request and response details and code examples.
   </Card>
 </CardGroup>
+
+## Key concepts
+
+- **Pet**: the resource the API manages. Each pet has a `name`, a server-assigned `id`, and an optional `tag`.
+- **Base URL**: all requests go to `https://api.example.com`.
+- **JSON**: request and response bodies use `application/json`.
+
+## What you can do
+
+- **List pets** with `GET /pets`. Use the optional `limit` query parameter to control how many pets are returned. See [List pets](/api-reference/list-pets).
+- **Create a pet** with `POST /pets`. Send a `name` and, optionally, a `tag`. The response returns the new pet with its `id`. See [Create a pet](/api-reference/create-pet).
+- **Get a pet** with `GET /pets/{petId}`. See [Get a pet](/api-reference/get-pet).
+
+## Endpoints at a glance
 
 | Method | Path            | Description  |
 | ------ | --------------- | ------------ |
 | GET    | `/pets`         | List pets    |
 | POST   | `/pets`         | Create a pet |
 | GET    | `/pets/{petId}` | Get a pet    |
+
+## Next steps
+
+1. Follow the [Quickstart](/get-started/quickstart) to make your first requests.
+2. Explore the [API Reference](/api-reference/list-pets) for full endpoint details.
