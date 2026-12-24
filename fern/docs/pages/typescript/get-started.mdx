@@ -3,3 +3,88 @@ title: Get Started
 slug: typescript/get-started
 ---
 
+try to add now one nowUse the TypeScript SDK to create, read, and list pets in the Petstore Orders API from Node.js or the browser.
+
+<Warning title="Placeholder names">
+The SDK's package and client names aren't published yet. Replace `YOUR_PACKAGE_NAME` and `YourClient` in the examples below with the real values once they're available.
+</Warning>
+
+## Prerequisites
+
+- Node.js 18 or later
+- npm, yarn, or pnpm
+- A TypeScript or JavaScript project
+
+## Make your first calls
+
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    npm install YOUR_PACKAGE_NAME
+    ```
+  </Step>
+  <Step title="Initialize a client">
+    Point the client at the API's base URL, `https://api.example.com`.
+
+    ```typescript
+    import { YourClient } from "YOUR_PACKAGE_NAME";
+
+    const client = new YourClient({
+      baseUrl: "https://api.example.com",
+    });
+    ```
+  </Step>
+  <Step title="Create a pet">
+    `createPet` sends `POST /pets`. `name` is required and `tag` is optional.
+
+    ```typescript
+    const pet = await client.createPet({
+      name: "Rex",
+      tag: "dog",
+    });
+    ```
+
+    The response (illustrative) is the new pet with its `id`:
+
+    ```json
+    {
+      "id": "pet_123",
+      "name": "Rex",
+      "tag": "dog"
+    }
+    ```
+  </Step>
+  <Step title="Get a pet">
+    `getPet` sends `GET /pets/{petId}`. An unknown ID returns `404 Not found`.
+
+    ```typescript
+    const fetched = await client.getPet("pet_123");
+    ```
+
+    Response (illustrative):
+
+    ```json
+    {
+      "id": "pet_123",
+      "name": "Rex",
+      "tag": "dog"
+    }
+    ```
+  </Step>
+  <Step title="List pets">
+    `listPets` sends `GET /pets`. Pass the optional `limit` to cap the number of results.
+
+    ```typescript
+    const pets = await client.listPets({ limit: 10 });
+    ```
+
+    Response (illustrative):
+
+    ```json
+    [
+      { "id": "pet_123", "name": "Rex", "tag": "dog" },
+      { "id": "pet_456", "name": "Whiskers" }
+    ]
+    ```
+  </Step>
+</Steps>
