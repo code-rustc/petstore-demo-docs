@@ -6,10 +6,10 @@ title: Petstore Orders
 navigation:
   - section: Get started
     contents:
-      - page: Introduction
-        path: ./pages/introduction.mdx
       - page: Quickstart
         path: ./pages/quickstart.mdx
+      - page: Introduction
+        path: ./pages/introduction.mdx
   - section: Typescript
     contents:
       - page: Get Started
